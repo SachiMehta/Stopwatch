@@ -3,10 +3,9 @@
 --
 -- 12 lap timers, counting in deciseconds (0.1 s), 14 bits per lap.
 -- Register map:
---   0x70  Reset          write: reset all          read: FULL in B0
---   0x71  Play/Pause     write: B0 = 1 play, 0 pause (current lap)
---                        read:  RUN in B0 (current lap)
---   0x72  Running status read:  B11-B0 = run bit of laps 12..1
+--   0x70  Reset          write: reset all          read: B11-B0 = full bit of laps 12..1
+--   0x71  Play     		  write: Play current lap	 read:  RUN in B0 (current lap)
+--   0x72  Pause 			  write: Pause current lap	 read:  B11-B0 = run bit of laps 12..1
 --   0x73  Lap            write: next lap           read: lap number
 --   0x74-0x7F  Lap timers 1-12 (B15 = RUN, B14 = 0, B13-B0 = time)
 --
@@ -61,6 +60,7 @@ ARCHITECTURE a OF STOPWATCH IS
 	SIGNAL lap_run    : STD_LOGIC_VECTOR(1 TO 12); -- which laps are running 
 	
 	SIGNAL temp_status : STD_LOGIC_VECTOR(11 DOWNTO 0);
+	SIGNAL temp_full   : STD_LOGIC_VECTOR(11 DOWNTO 0);
 	
 	SIGNAL cur_lap    : INTEGER RANGE 1 TO 12;
 	SIGNAL full       : STD_LOGIC;
@@ -200,7 +200,7 @@ BEGIN
 		ELSE '0';
 		
 		-- Internal Signals into register
-		REG_FULL        <= "0000000000000000";
+		--REG_FULL        <= "0000000000000000";
 		--REG_FULL        <= "000000000000000" & full;
 		CURRENT_RUNNING <= "000000000000000" & lap_run(cur_lap);
 		
@@ -216,5 +216,11 @@ BEGIN
 		TIMER_REGS: FOR i IN 1 TO 12 GENERATE
 			TIMER(i) <= lap_run(i) & '0' & LAP_TIME(i);
 		END GENERATE;
+		
+		Full_gen: FOR i IN 1 TO 12 GENERATE
+			temp_full(i - 1) <= '1' WHEN LAP_TIME(i) /= "00000000000000" ELSE '0';
+		END GENERATE;
+
+		REG_FULL <= "0000" & temp_full;
 
 END a;
