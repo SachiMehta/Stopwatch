@@ -11,7 +11,7 @@ START:
 	LOADi 0 
 	OUT  SW_RESET
 
-TEST_1:
+TEST_1: ; Test for running lap 1 on startup
 	OUT 	SW_PLAY ; Start first timer (same as current lap)
 	
 	; Run lap for 5 seconds
@@ -20,10 +20,10 @@ TEST_1:
 		
 		IN SW_LAP1
 		AND time_mask
-		ADDI -50
-		JNEG DELAY1 ;loop if not 5 seconds
+		ADDI -100
+		JNEG DELAY1 ;loop if not 10 seconds
 	
-TEST_2:
+TEST_2: ; Test to check if moving to the next lap works
 	OUT SW_LAP ; play next LAP
 	
 	; RESET and PLAY LAP 1 
@@ -38,14 +38,14 @@ TEST_2:
 		
 		IN SW_LAP1
 		AND time_mask
-		ADDI -50
-		JNEG DELAY2 ;loop if not 5 seconds
+		ADDI -100
+		JNEG DELAY2 ;loop if not 10 seconds
 		
 	LOAD LAP_PAUSE 
 	OUT SW_LAP2 
 		
-TEST_3:
-	; RESET and PLAY LAP 1 
+TEST_3: ; Test manually setting a lap's value and pausing it
+	; RESET and PLAY LAP 4 
 	LOAD LAP_MANUAL3 
 	OUT SW_LAP4 
 	LOAD LAP_PLAY
@@ -64,8 +64,8 @@ TEST_3:
 		
 		IN SW_LAP1
 		AND time_mask
-		ADDI -30
-		JNEG DELAY3 ;loop if not 3 seconds
+		ADDI -60
+		JNEG DELAY3 ;loop if not 6 seconds
 		
 	; PAUSE and LAP 4 
 	LOAD LAP_PAUSE 
@@ -84,10 +84,10 @@ TEST_3:
 			
 			IN SW_LAP1
 			AND time_mask
-			ADDI -20
-			JNEG DELAY4 ;loop if not 2 seconds
+			ADDI -40
+			JNEG DELAY4 ;loop if not 4 seconds
 	
-TEST_4:
+TEST_4: ; Test overwriting an already used lap slot
 	OUT SW_LAP ;play next LAP
 	OUT SW_LAP ;skip to lap 4
 	
@@ -103,9 +103,9 @@ TEST_4:
 			
 			IN SW_LAP1
 			AND time_mask
-			ADDI -50
-			JNEG DELAY5 ;loop if not 2 seconds
-TEST_5:
+			ADDI -100
+			JNEG DELAY5 ;loop if not 10 seconds
+TEST_5: ; Test looping around past Lap 12
 	OUT SW_LAP ;5
 	OUT SW_LAP ;6
 	OUT SW_LAP ;7
@@ -129,10 +129,10 @@ TEST_5:
 			
 			IN SW_LAP1
 			AND time_mask
-			ADDI -50
-			JNEG DELAY6 ;loop if not 5 seconds
+			ADDI -100
+			JNEG DELAY6 ;loop if not 10 seconds
 	
-FINISH:
+TEST_6: 
 	; RESET and PLAY LAP 1 
 		LOAD LAP_RESET 
 		OUT SW_LAP1 
@@ -145,12 +145,12 @@ FINISH:
 			
 			IN SW_LAP1
 			AND time_mask
-			ADDI -50
-			JNEG DELAY7 ;loop if not 5 seconds
+			ADDI -100
+			JNEG DELAY7 ;loop if not 10 seconds
 	
 	OUT SW_RESET ;reset all (all laps will be empty)
 	
-		
+FINISH: 		
 	JUMP FINISH
 
 ; =================================================================
@@ -218,7 +218,7 @@ FINISH_SHOW:
 		OUT     HEX1    
 		
 		; --- Update current lap time --- 
-		IN      SW_LAP2       ; Read Lap 2 time
+		IN      SW_LAP3       ; Read Lap 2 time
 		AND 	time_mask
 		OUT     HEX0        
 
@@ -269,4 +269,4 @@ LAP_PLAY:			DW &B0100000000000000
 LAP_PAUSE:			DW &B1000000000000000
 LAP_MANUAL:			DW &B1100000000000000
 
-LAP_MANUAL3:			DW &B1100000000001000
+LAP_MANUAL3:			DW &B1100000000100000
