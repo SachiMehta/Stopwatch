@@ -133,6 +133,8 @@ TEST_5: ; Test looping around past Lap 12
 			JNEG DELAY6 ;loop if not 10 seconds
 	
 TEST_6: 
+	OUT SW_LAP ;play next LAP
+
 	; RESET and PLAY LAP 1 
 		LOAD LAP_RESET 
 		OUT SW_LAP1 
@@ -148,9 +150,11 @@ TEST_6:
 			ADDI -100
 			JNEG DELAY7 ;loop if not 10 seconds
 	
-	OUT SW_RESET ;reset all (all laps will be empty)
 	
-FINISH: 		
+FINISH: 
+	CALL LAP1_SHOW
+	OUT SW_RESET ;reset all (all laps will be empty)
+
 	JUMP FINISH
 
 ; =================================================================
@@ -218,7 +222,7 @@ FINISH_SHOW:
 		OUT     HEX1    
 		
 		; --- Update current lap time --- 
-		IN      SW_LAP3       ; Read Lap 2 time
+		IN      SW_LAP3       ; Read Lap 3 time
 		AND 	time_mask
 		OUT     HEX0        
 
